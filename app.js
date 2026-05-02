@@ -269,3 +269,59 @@ function editTask(taskId, newText) {
     renderTasks();
     return true;
 }
+// Variable global para el filtro actual
+let currentFilter = 'all';
+
+// Función para obtener tareas según filtro
+function getFilteredTasks() {
+    if (currentFilter === 'pending') {
+        return tasks.filter(task => !task.completed);
+    } else if (currentFilter === 'completed') {
+        return tasks.filter(task => task.completed);
+    }
+    return tasks;
+}
+
+// Renderizar tareas (actualizado con filtros)
+function renderTasks() {
+    const taskList = document.getElementById('taskList');
+    const taskCountSpan = document.getElementById('taskCount');
+    
+    if (!taskList) return;
+    
+    const filteredTasks = getFilteredTasks();
+    const pendingCount = tasks.filter(task => !task.completed).length;
+    
+    if (taskCountSpan) taskCountSpan.textContent = pendingCount;
+    
+    taskList.innerHTML = '';
+    
+    if (filteredTasks.length === 0) {
+        taskList.innerHTML = '<div class="empty-message">✨ No hay tareas para mostrar</div>';
+        return;
+    }
+    
+    filteredTasks.forEach(task => {
+        const li = document.createElement('li');
+        li.className = 'task-item';
+        li.dataset.id = task.id;
+        
+        li.innerHTML = `
+            <input type="checkbox" class="task-checkbox" ${task.completed ? 'checked' : ''}>
+            <span class="task-text ${task.completed ? 'completed' : ''}">${escapeHtml(task.text)}</span>
+            <button class="edit-btn">✏️</button>
+            <button class="delete-btn">🗑️</button>
+        `;
+        
+        li.querySelector('.task-checkbox').addEventListener('change', () => toggleComplete(task.id));
+        li.querySelector('.delete-btn').addEventListener('click', () => deleteTask(task.id));
+        li.querySelector('.edit-btn').addEventListener('click', () => {
+            const newText = prompt('Editar tarea:', task.text);
+            if (newText && newText.trim()) {
+                editTask(task.id, newText);
+            }
+        });
+        
+        taskList.appendChild(li);
+    });
+}
